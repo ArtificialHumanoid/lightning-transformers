@@ -50,4 +50,9 @@ class LanguageModelingTransformer(HFTransformer):
 
     @property
     def hf_pipeline_task(self) -> str:
-        return "text-generation"
+        if "Causal" in str(type(self.model)):
+            return "text-generation"
+        elif "Mask" in str(type(self.model)):
+            return "fill-mask"
+        else:
+            raise TypeError("Unexpected model type.")

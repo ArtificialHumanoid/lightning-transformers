@@ -82,13 +82,13 @@ class LanguageModelingDataModule(HFDataModule):
             block_size = min(self.cfg.block_size, self.tokenizer.model_max_length)
         return block_size
 
-    @staticmethod
     def tokenize_function(
+        self,
         examples,
         tokenizer: Union[PreTrainedTokenizerBase],
         text_column_name: str = None,
     ):
-        return tokenizer(examples[text_column_name])
+        return tokenizer(examples[text_column_name], truncation=self.cfg.truncation)
 
     @staticmethod
     def convert_to_features(examples, block_size: int, **kwargs):

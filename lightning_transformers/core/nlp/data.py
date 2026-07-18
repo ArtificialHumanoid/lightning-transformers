@@ -2,6 +2,7 @@ import os
 from typing import Any, Dict, Optional, Union
 
 from datasets import Dataset, DatasetDict, load_dataset
+from omegaconf import OmegaConf
 from pytorch_lightning.utilities.exceptions import MisconfigurationException
 from transformers import PreTrainedTokenizerBase
 
@@ -47,8 +48,13 @@ class HFDataModule(TokenizerDataModule):
             data_files["validation"] = self.cfg.validation_file
         if self.cfg.test_file is not None:
             data_files["test"] = self.cfg.test_file
-
         data_files = data_files if data_files else None
+
+        if "preprocess" in self.cfg:
+            preprocess = OmegaConf.to_object(self.cfg.preprocess)
+        else:
+            preprocess = dict()
+
         if self.cfg.dataset_name is not None:
             # Download and load the Huggingface dataset.
             dataset = load_dataset(
@@ -56,12 +62,13 @@ class HFDataModule(TokenizerDataModule):
                 name=self.cfg.dataset_config_name,
                 cache_dir=self.cfg.cache_dir,
                 data_files=data_files,
+                **preprocess
             )
 
         # Load straight from data files
         elif self.cfg.datafiles:
             extension = self.cfg.train_file.split(".")[-1]
-            dataset = load_dataset(extension, data_files=data_files)
+            dataset = load_dataset(extension, data_files=data_files, **preprocess)
 
         else:
             raise MisconfigurationException(
